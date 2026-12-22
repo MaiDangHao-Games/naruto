@@ -1,0 +1,31 @@
+Arcane Combat VFX Lite - FREE SAMPLE EDITION
+The included assets may be lawfully acquired free of charge. The following original commercial-use terms apply to the files included in this sample only.
+
+ARCANE ANIME COMBAT VFX — DUAL STYLE EDITION
+Commercial asset license for version 1.0
+
+1. License
+Upon lawful acquisition, the publisher grants a worldwide, non-exclusive,
+royalty-free license, to the extent of the rights the publisher holds, to use,
+modify and integrate the original VFX, example artwork and pack-specific source
+into personal and commercial games, applications, videos and other larger works.
+You may distribute or sell the resulting larger works. Attribution to the pack
+publisher is optional.
+
+2. Standalone distribution
+The grant covers distribution as integrated content in a larger work. Resale,
+sublicensing, public sharing or redistribution of these asset files, source
+files, or modified versions as standalone resources or in competing asset
+packs requires separate permission from the publisher. This condition does
+not limit third-party rights granted under separate licenses.
+
+3. Third-party items and AI-assisted production
+Third-party code and tools retain their own licenses. See
+THIRD_PARTY_NOTICES.md. The grant covers only rights the publisher can grant
+and makes no claim of exclusive copyright in AI-generated material.
+See AI_USAGE.md for the production disclosure.
+
+4. Disclaimer
+To the extent allowed by law, the pack is provided as is without warranties.
+The publisher is not liable for losses arising out of use of the pack, to the
+extent allowed by law. Statutory rights that cannot be waived remain in effect.

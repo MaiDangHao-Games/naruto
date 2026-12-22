@@ -1,0 +1,443 @@
+{
+  "id": "combat-explosion",
+  "style": "retro",
+  "resolution": [
+    128,
+    128
+  ],
+  "fps": 30,
+  "frameCount": 37,
+  "durationSeconds": 1.2333333333333334,
+  "clockHz": 60,
+  "holdTicks": 2,
+  "loop": false,
+  "colorSpace": "sRGB",
+  "alpha": "straight RGBA8",
+  "origin": "top-left",
+  "pivot": [
+    0.47,
+    0.704
+  ],
+  "impactPoint": [
+    0.47,
+    0.704
+  ],
+  "pivotPixels": [
+    60,
+    90
+  ],
+  "direction": "grounded detonation rolling upward and right",
+  "facing": "right",
+  "impactEvents": [
+    {
+      "name": "impact",
+      "tick": 14,
+      "milliseconds": 233.33333333333334,
+      "point": [
+        0.47,
+        0.704
+      ],
+      "frame": 7
+    },
+    {
+      "name": "secondary_hit",
+      "tick": 24,
+      "milliseconds": 400,
+      "point": [
+        0.614,
+        0.584
+      ],
+      "frame": 12
+    }
+  ],
+  "compositeOrder": [
+    "combined"
+  ],
+  "variants": {
+    "combined": {
+      "sequence": "sequence/combined/frame-%03d.png",
+      "pages": [
+        {
+          "file": "atlases/combined/page-000.png",
+          "firstFrame": 0,
+          "frameCount": 37,
+          "columns": 8,
+          "width": 1024,
+          "height": 640
+        }
+      ],
+      "frames": [
+        {
+          "index": 0,
+          "tick": 0,
+          "page": 0,
+          "x": 0,
+          "y": 0,
+          "w": 128,
+          "h": 128,
+          "sha256": "f985c378c0167d06ddc21afabfe11c9948499ff0832bab94906a46dee12a645f"
+        },
+        {
+          "index": 1,
+          "tick": 2,
+          "page": 0,
+          "x": 128,
+          "y": 0,
+          "w": 128,
+          "h": 128,
+          "sha256": "f985c378c0167d06ddc21afabfe11c9948499ff0832bab94906a46dee12a645f"
+        },
+        {
+          "index": 2,
+          "tick": 4,
+          "page": 0,
+          "x": 256,
+          "y": 0,
+          "w": 128,
+          "h": 128,
+          "sha256": "f985c378c0167d06ddc21afabfe11c9948499ff0832bab94906a46dee12a645f"
+        },
+        {
+          "index": 3,
+          "tick": 6,
+          "page": 0,
+          "x": 384,
+          "y": 0,
+          "w": 128,
+          "h": 128,
+          "sha256": "f985c378c0167d06ddc21afabfe11c9948499ff0832bab94906a46dee12a645f"
+        },
+        {
+          "index": 4,
+          "tick": 8,
+          "page": 0,
+          "x": 512,
+          "y": 0,
+          "w": 128,
+          "h": 128,
+          "sha256": "f985c378c0167d06ddc21afabfe11c9948499ff0832bab94906a46dee12a645f"
+        },
+        {
+          "index": 5,
+          "tick": 10,
+          "page": 0,
+          "x": 640,
+          "y": 0,
+          "w": 128,
+          "h": 128,
+          "sha256": "f985c378c0167d06ddc21afabfe11c9948499ff0832bab94906a46dee12a645f"
+        },
+        {
+          "index": 6,
+          "tick": 12,
+          "page": 0,
+          "x": 768,
+          "y": 0,
+          "w": 128,
+          "h": 128,
+          "sha256": "f985c378c0167d06ddc21afabfe11c9948499ff0832bab94906a46dee12a645f"
+        },
+        {
+          "index": 7,
+          "tick": 14,
+          "page": 0,
+          "x": 896,
+          "y": 0,
+          "w": 128,
+          "h": 128,
+          "sha256": "dd0174edba6277c0cbded81a9b3bc4fe69299fd0a2fe56a3e16e88c865d5b5a3"
+        },
+        {
+          "index": 8,
+          "tick": 16,
+          "page": 0,
+          "x": 0,
+          "y": 128,
+          "w": 128,
+          "h": 128,
+          "sha256": "08ba4174af3ef0feee8c85c79243e42e60915105dd3fcda32d3cdca9d185063d"
+        },
+        {
+          "index": 9,
+          "tick": 18,
+          "page": 0,
+          "x": 128,
+          "y": 128,
+          "w": 128,
+          "h": 128,
+          "sha256": "9fcd134a4a7871fd67bed5d5a3498ce56568a48a325a04a551f136b530727674"
+        },
+        {
+          "index": 10,
+          "tick": 20,
+          "page": 0,
+          "x": 256,
+          "y": 128,
+          "w": 128,
+          "h": 128,
+          "sha256": "1469a0e557a82d3b86700831bf4ed7c199b7375610ad0d264567872759289f12"
+        },
+        {
+          "index": 11,
+          "tick": 22,
+          "page": 0,
+          "x": 384,
+          "y": 128,
+          "w": 128,
+          "h": 128,
+          "sha256": "d638568ebb1141a4f381d4307e97ebc4f72da48bdddb80dc5f970bad3198d1b1"
+        },
+        {
+          "index": 12,
+          "tick": 24,
+          "page": 0,
+          "x": 512,
+          "y": 128,
+          "w": 128,
+          "h": 128,
+          "sha256": "e15f62cac3f294da218670e9d09e88a5b32481b319b5f022741fbea4f459c43c"
+        },
+        {
+          "index": 13,
+          "tick": 26,
+          "page": 0,
+          "x": 640,
+          "y": 128,
+          "w": 128,
+          "h": 128,
+          "sha256": "054c8f017017f1db8b0eb2e9fb429338a41b680fa61e27595677f76967db496b"
+        },
+        {
+          "index": 14,
+          "tick": 28,
+          "page": 0,
+          "x": 768,
+          "y": 128,
+          "w": 128,
+          "h": 128,
+          "sha256": "12b9607462d6355dc2fa3096cc894821b95c3bb54d0a67a389257891d0478ab5"
+        },
+        {
+          "index": 15,
+          "tick": 30,
+          "page": 0,
+          "x": 896,
+          "y": 128,
+          "w": 128,
+          "h": 128,
+          "sha256": "a55200cc45ddb0b9c7d099f6a1f70e4e9a7bc0804a9fdc750bc66262016efa03"
+        },
+        {
+          "index": 16,
+          "tick": 32,
+          "page": 0,
+          "x": 0,
+          "y": 256,
+          "w": 128,
+          "h": 128,
+          "sha256": "b713abbf5dc8796675c2afe79b989e129cb8bd2c59982e543df5dc3d49d52898"
+        },
+        {
+          "index": 17,
+          "tick": 34,
+          "page": 0,
+          "x": 128,
+          "y": 256,
+          "w": 128,
+          "h": 128,
+          "sha256": "5d3347b7eb56032527cf787eefb722ef662c4413b824223001bae1f473bb3c61"
+        },
+        {
+          "index": 18,
+          "tick": 36,
+          "page": 0,
+          "x": 256,
+          "y": 256,
+          "w": 128,
+          "h": 128,
+          "sha256": "47255572053fb75df03f2f67b97943c20a19fca766d3d901271a8957fc89e2fe"
+        },
+        {
+          "index": 19,
+          "tick": 38,
+          "page": 0,
+          "x": 384,
+          "y": 256,
+          "w": 128,
+          "h": 128,
+          "sha256": "dc062f793dd365e49b577d761d7de52f47bacf68591b1263b249549c70cce482"
+        },
+        {
+          "index": 20,
+          "tick": 40,
+          "page": 0,
+          "x": 512,
+          "y": 256,
+          "w": 128,
+          "h": 128,
+          "sha256": "1cb2d9dc6d59240a3759eaaf20067864118d7be2e7d18b5cbbaf1f4860c7ad98"
+        },
+        {
+          "index": 21,
+          "tick": 42,
+          "page": 0,
+          "x": 640,
+          "y": 256,
+          "w": 128,
+          "h": 128,
+          "sha256": "a6ad0a4e57d543a5199d30a3bc9225a37190704e6f957b3d9f2fcfae84bbc2e5"
+        },
+        {
+          "index": 22,
+          "tick": 44,
+          "page": 0,
+          "x": 768,
+          "y": 256,
+          "w": 128,
+          "h": 128,
+          "sha256": "afc44d03c493aee7d3664dbf132ea51c59bd225b7813072b3a16c81e23272e8e"
+        },
+        {
+          "index": 23,
+          "tick": 46,
+          "page": 0,
+          "x": 896,
+          "y": 256,
+          "w": 128,
+          "h": 128,
+          "sha256": "f753d57d1e6680ab9d77dd74aaa6b7ebd674d30fa091849898b3160894762c89"
+        },
+        {
+          "index": 24,
+          "tick": 48,
+          "page": 0,
+          "x": 0,
+          "y": 384,
+          "w": 128,
+          "h": 128,
+          "sha256": "916456ac23ec2a68698896d46865732975f81888c41e123fb83a3e2478995bff"
+        },
+        {
+          "index": 25,
+          "tick": 50,
+          "page": 0,
+          "x": 128,
+          "y": 384,
+          "w": 128,
+          "h": 128,
+          "sha256": "69675699a9f1a0d2964e75b7dfcb44a53753661e735c4dbc027a843f0b8476a1"
+        },
+        {
+          "index": 26,
+          "tick": 52,
+          "page": 0,
+          "x": 256,
+          "y": 384,
+          "w": 128,
+          "h": 128,
+          "sha256": "1a5709baf42338b47916ce91a1146acc4b4bcbe519c60e7e6b3f116bb30306ec"
+        },
+        {
+          "index": 27,
+          "tick": 54,
+          "page": 0,
+          "x": 384,
+          "y": 384,
+          "w": 128,
+          "h": 128,
+          "sha256": "f4aaa11d575153bb0aaff89cff2ef09dcbf278f7eb99656a2191705eef0310c9"
+        },
+        {
+          "index": 28,
+          "tick": 56,
+          "page": 0,
+          "x": 512,
+          "y": 384,
+          "w": 128,
+          "h": 128,
+          "sha256": "4a0264aee98d48569bbcf3dc42515b059e260efa54336536bbdb89d039b11d3f"
+        },
+        {
+          "index": 29,
+          "tick": 58,
+          "page": 0,
+          "x": 640,
+          "y": 384,
+          "w": 128,
+          "h": 128,
+          "sha256": "767b5a1beaf7b73212a9e03cb16728288359cb3e728cdc93d16c435a7fa0da37"
+        },
+        {
+          "index": 30,
+          "tick": 60,
+          "page": 0,
+          "x": 768,
+          "y": 384,
+          "w": 128,
+          "h": 128,
+          "sha256": "db56daaa4af3f9e6763f1b5074c5fad283bb3b1cb54d84644db2b32de854fbcc"
+        },
+        {
+          "index": 31,
+          "tick": 62,
+          "page": 0,
+          "x": 896,
+          "y": 384,
+          "w": 128,
+          "h": 128,
+          "sha256": "6c9185a84826a25712d275090ad5cbf5c4f4ca65a263939ac9badc03bb164628"
+        },
+        {
+          "index": 32,
+          "tick": 64,
+          "page": 0,
+          "x": 0,
+          "y": 512,
+          "w": 128,
+          "h": 128,
+          "sha256": "bcd73403bb60cfc1905af817c8513b968f84a13dc18d383f8de6dc53642a0463"
+        },
+        {
+          "index": 33,
+          "tick": 66,
+          "page": 0,
+          "x": 128,
+          "y": 512,
+          "w": 128,
+          "h": 128,
+          "sha256": "87e0d0c2edbb496352c7020f686abc305790e1aa2e77db7f9ef4c210755ac54f"
+        },
+        {
+          "index": 34,
+          "tick": 68,
+          "page": 0,
+          "x": 256,
+          "y": 512,
+          "w": 128,
+          "h": 128,
+          "sha256": "4365743d4b02949b137bcdd1ad27113df4af288b7d97c46f4cbb483115004aca"
+        },
+        {
+          "index": 35,
+          "tick": 70,
+          "page": 0,
+          "x": 384,
+          "y": 512,
+          "w": 128,
+          "h": 128,
+          "sha256": "f985c378c0167d06ddc21afabfe11c9948499ff0832bab94906a46dee12a645f"
+        },
+        {
+          "index": 36,
+          "tick": 72,
+          "page": 0,
+          "x": 512,
+          "y": 512,
+          "w": 128,
+          "h": 128,
+          "sha256": "f985c378c0167d06ddc21afabfe11c9948499ff0832bab94906a46dee12a645f"
+        }
+      ]
+    }
+  }
+}
