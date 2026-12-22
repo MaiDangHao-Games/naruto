@@ -22,8 +22,8 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     const unlockAudio = () => audioManager.unlock();
-    window.addEventListener('pointerdown', unlockAudio, { once: true });
-    window.addEventListener('keydown', unlockAudio, { once: true });
+    window.addEventListener('pointerdown', unlockAudio);
+    window.addEventListener('keydown', unlockAudio);
     return () => {
       window.removeEventListener('pointerdown', unlockAudio);
       window.removeEventListener('keydown', unlockAudio);
@@ -31,9 +31,9 @@ export const App: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (!user || currentScreen === 'auth') {
-      audioManager.stopBgm();
-    } else if (currentScreen !== 'battle') {
+    if (user && currentScreen === 'battle') {
+      audioManager.startBgm('battle');
+    } else {
       audioManager.startBgm('lobby');
     }
   }, [user, currentScreen]);

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff, LogIn, UserPlus } from 'lucide-react';
+import { Eye, EyeOff, LogIn, UserPlus, Volume2, VolumeX } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 import { useGameStore } from '../store/gameStore';
 import type { GradeTier, UserRole } from '../types/game';
@@ -34,6 +34,8 @@ export const AuthScreen: React.FC = () => {
   const login = useAuthStore((s) => s.login);
   const register = useAuthStore((s) => s.register);
   const setScreen = useGameStore((s) => s.setScreen);
+  const soundEnabled = useGameStore((s) => s.soundEnabled);
+  const toggleSound = useGameStore((s) => s.toggleSound);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,6 +63,34 @@ export const AuthScreen: React.FC = () => {
 
   return (
     <div className="auth-screen">
+      {/* Floating Sound Toggle on Outer Screen */}
+      <button
+        type="button"
+        onClick={toggleSound}
+        title={soundEnabled ? 'Tắt nhạc nền' : 'Bật nhạc nền'}
+        style={{
+          position: 'fixed',
+          top: 16,
+          right: 16,
+          zIndex: 50,
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: 6,
+          padding: '8px 14px',
+          borderRadius: 999,
+          border: '2px solid rgba(255, 215, 130, 0.85)',
+          background: 'rgba(20, 12, 6, 0.72)',
+          color: '#fff8e7',
+          fontWeight: 800,
+          fontSize: 13,
+          backdropFilter: 'blur(6px)',
+          boxShadow: '0 4px 14px rgba(0,0,0,0.35)',
+        }}
+      >
+        {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
+        <span>{soundEnabled ? 'Nhạc: Bật' : 'Nhạc: Tắt'}</span>
+      </button>
+
       {/* Animated Chibi Ninja Background */}
       <div className="auth-bg-layer" aria-hidden="true" />
       <div className="auth-bg-vignette" aria-hidden="true" />

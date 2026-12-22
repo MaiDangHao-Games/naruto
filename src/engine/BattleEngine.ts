@@ -20,6 +20,12 @@ import {
 import { FixedTimestepLoop } from './Loop';
 import { SkillVfxRenderer } from './SkillVfxRenderer';
 import { loadSpriteSheet, type SpriteKey } from './SpriteBank';
+import {
+  getHeroWeaponType,
+  renderMeleeWeaponStrike,
+  renderWeaponProjectile,
+  type WeaponProjectileType,
+} from './WeaponProjectileRenderer';
 
 type AnimState = 'idle' | 'run' | 'attack' | 'skill' | 'hurt';
 
@@ -70,6 +76,9 @@ interface Projectile {
   damage: number;
   attackerId: string;
   radius: number;
+  weapon: WeaponProjectileType;
+  angle: number;
+  age: number;
 }
 
 interface FloatingText {
@@ -100,6 +109,8 @@ interface SlashVfx {
   color: string;
   life: number;
   maxLife: number;
+  weapon?: WeaponProjectileType;
+  flipX?: boolean;
 }
 
 interface ParticleVfx {
@@ -1030,19 +1041,27 @@ export class BattleEngine {
             y: target.y - 8,
             angle: unit.side === 'ally' ? -0.4 : 0.4,
             color: unit.color,
-            life: 0.22,
-            maxLife: 0.22,
+            life: 0.26,
+            maxLife: 0.26,
+            weapon: getHeroWeaponType(unit.sprite),
+            flipX: unit.side === 'enemy',
           });
         } else {
+          const sx = unit.x + (unit.side === 'ally' ? 24 : -24);
+          const sy = unit.y - 12;
+          const initialAngle = Math.atan2(target.y - 12 - sy, target.x - sx);
           this.projectiles.push({
-            x: unit.x + (unit.side === 'ally' ? 24 : -24),
-            y: unit.y - 12,
+            x: sx,
+            y: sy,
             targetId: target.id,
-            speed: 520,
+            speed: 540,
             color: unit.color,
             damage: 1.0,
             attackerId: unit.id,
-            radius: unit.isBoss ? 10 : 7,
+            radius: unit.isBoss ? 11 : 8,
+            weapon: getHeroWeaponType(unit.sprite),
+            angle: initialAngle,
+            age: 0,
           });
         }
 
@@ -1086,6 +1105,8 @@ export class BattleEngine {
       } else {
         p.x += (dx / dist) * p.speed * dt;
         p.y += (dy / dist) * p.speed * dt;
+        p.angle = Math.atan2(dy, dx);
+        p.age += dt;
         remaining.push(p);
       }
     }
@@ -1383,20 +1404,9 @@ export class BattleEngine {
     this.skillVfx.render(ctx);
     this.hdVfx.render(ctx);
 
-    // 4. Projectiles
+    // 4. Naruto Signature Weapon Projectiles (Kunai, Fuma Shuriken, Ink Bird, Fireball, etc.)
     for (const p of this.projectiles) {
-      ctx.save();
-      ctx.fillStyle = p.color;
-      ctx.shadowColor = p.color;
-      ctx.shadowBlur = 14;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#FFFFFF';
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, p.radius * 0.45, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
+      renderWeaponProjectile(ctx, p);
     }
 
     // 5. Geometric Meteors (Kakashi Ultimate)
@@ -1448,18 +1458,31 @@ export class BattleEngine {
       ctx.restore();
     }
 
-    // 7. Slashes
+    // 7. Slashes & Melee Signature Weapons (Kusanagi Sword, Flying Raijin Kunai, Mini Rasengan...)
     for (const s of this.slashes) {
-      ctx.save();
-      ctx.translate(s.x, s.y);
-      ctx.rotate(s.angle);
-      ctx.globalAlpha = Math.max(0, s.life / s.maxLife);
-      ctx.strokeStyle = s.color;
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.arc(0, 0, 36, -0.85, 0.85);
-      ctx.stroke();
-      ctx.restore();
+      if (s.weapon) {
+        renderMeleeWeaponStrike(ctx, {
+          x: s.x,
+          y: s.y,
+          angle: s.angle,
+          color: s.color,
+          life: s.life,
+          maxLife: s.maxLife,
+          weapon: s.weapon,
+          flipX: Boolean(s.flipX),
+        });
+      } else {
+        ctx.save();
+        ctx.translate(s.x, s.y);
+        ctx.rotate(s.angle);
+        ctx.globalAlpha = Math.max(0, s.life / s.maxLife);
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(0, 0, 36, -0.85, 0.85);
+        ctx.stroke();
+        ctx.restore();
+      }
     }
 
     // 8. Particles (leaves, petals, sparks, geometric shards)

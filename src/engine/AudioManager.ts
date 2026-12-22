@@ -1,28 +1,84 @@
 import type { HeroRole } from '../types/game';
 
 /**
- * Naruto-Style Shinobi Web Audio Engine (BGM + SFX).
- * - Lobby BGM: Peaceful Konoha Flute (Shakuhachi) + Plucked Koto/Shamisen melody in Japanese scale.
- * - Battle BGM: Energetic 148 BPM "Fighting Spirit" Shamisen riff + Taiko drums + Heroic Shinobi Flute!
- * - Also supports optional custom MP3 files if placed in /assets/bgm-lobby.mp3 or /assets/bgm-battle.mp3.
+ * Van Lam Academy Audio Engine (Real MP3 BGM + Web Audio SFX).
+ * - Auth & Lobby/Map BGM: /assets/bgm-lobby.mp3
+ * - Battle BGM: /assets/bgm-battle.mp3
+ * - Automatic Slow-Motion volume ducking during Math Quiz.
+ * - Web Audio synthesized SFX for hits, ultimates, quiz feedback, and UI clicks.
  */
 class AudioManager {
   private ctx: AudioContext | null = null;
   private enabled = true;
-  private bgmTimer: number | null = null;
   private bgmMode: 'none' | 'lobby' | 'battle' = 'none';
-  private bgmStep = 0;
   private isSlowMoDucked = false;
   private unlocked = false;
 
+  private lobbyAudio: HTMLAudioElement | null = null;
+  private battleAudio: HTMLAudioElement | null = null;
+  private readonly NORMAL_BGM_VOLUME = 0.42;
+  private readonly DUCKED_BGM_VOLUME = 0.14;
+
+  private ensureTrack(mode: 'lobby' | 'battle'): HTMLAudioElement | null {
+    if (typeof window === 'undefined' || typeof Audio === 'undefined') return null;
+
+    if (mode === 'lobby') {
+      if (!this.lobbyAudio) {
+        const audio = new Audio('/assets/bgm-lobby.mp3');
+        audio.loop = true;
+        audio.preload = 'auto';
+        audio.volume = this.getTargetVolume();
+        this.lobbyAudio = audio;
+      }
+      return this.lobbyAudio;
+    }
+
+    if (!this.battleAudio) {
+      const audio = new Audio('/assets/bgm-battle.mp3');
+      audio.loop = true;
+      audio.preload = 'auto';
+      audio.volume = this.getTargetVolume();
+      this.battleAudio = audio;
+    }
+    return this.battleAudio;
+  }
+
+  private getTargetVolume(): number {
+    return this.isSlowMoDucked ? this.DUCKED_BGM_VOLUME : this.NORMAL_BGM_VOLUME;
+  }
+
+  private syncActiveVolume(): void {
+    const vol = this.getTargetVolume();
+    if (this.lobbyAudio) this.lobbyAudio.volume = vol;
+    if (this.battleAudio) this.battleAudio.volume = vol;
+  }
+
+  private tryPlayTrack(track: HTMLAudioElement | null): void {
+    if (!track || !this.enabled) return;
+    track.volume = this.getTargetVolume();
+    const playPromise = track.play();
+    if (playPromise && typeof playPromise.then === 'function') {
+      playPromise
+        .then(() => {
+          this.unlocked = true;
+        })
+        .catch(() => {
+          // Blocked by browser autoplay policy until first user gesture
+          this.unlocked = false;
+        });
+    }
+  }
+
   public unlock(): void {
-    this.unlocked = true;
     const ctx = this.ensureContext();
     if (ctx && ctx.state === 'suspended') {
       void ctx.resume();
     }
-    if (this.enabled && this.bgmMode !== 'none' && this.bgmTimer === null) {
-      this.startBgm(this.bgmMode);
+    if (this.enabled && this.bgmMode !== 'none') {
+      const active = this.ensureTrack(this.bgmMode);
+      if (active && active.paused) {
+        this.tryPlayTrack(active);
+      }
     }
   }
 
@@ -45,159 +101,54 @@ class AudioManager {
   public setEnabled(enabled: boolean): void {
     this.enabled = enabled;
     if (!enabled) {
-      this.stopBgm();
+      if (this.lobbyAudio) this.lobbyAudio.pause();
+      if (this.battleAudio) this.battleAudio.pause();
     } else if (this.bgmMode !== 'none') {
-      this.startBgm(this.bgmMode);
+      const active = this.ensureTrack(this.bgmMode);
+      this.tryPlayTrack(active);
     }
   }
 
   public setSlowMoDuck(ducked: boolean): void {
     this.isSlowMoDucked = ducked;
-  }
-
-  private playFluteNote(ctx: AudioContext, freq: number, duration: number, volume: number): void {
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const vibrato = ctx.createOscillator();
-    const vibGain = ctx.createGain();
-    const gain = ctx.createGain();
-
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(freq, now);
-
-    // Subtle shakuhachi flute vibrato
-    vibrato.frequency.setValueAtTime(5.5, now);
-    vibGain.gain.setValueAtTime(freq * 0.012, now);
-    vibrato.connect(vibGain);
-    vibGain.connect(osc.frequency);
-
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(volume, now + 0.04);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    vibrato.start(now);
-    osc.stop(now + duration + 0.03);
-    vibrato.stop(now + duration + 0.03);
-  }
-
-  private playShamisenPluck(ctx: AudioContext, freq: number, duration: number, volume: number): void {
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const filter = ctx.createBiquadFilter();
-    const gain = ctx.createGain();
-
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(freq, now);
-
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(freq * 4.5, now);
-    filter.frequency.exponentialRampToValueAtTime(freq * 1.2, now + duration);
-
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(volume, now + 0.008);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-    osc.connect(filter);
-    filter.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + duration + 0.02);
-  }
-
-  private playTaikoDrum(ctx: AudioContext, isAccent: boolean, volume: number): void {
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(isAccent ? 150 : 105, now);
-    osc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
-
-    gain.gain.setValueAtTime(volume, now);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.17);
+    this.syncActiveVolume();
   }
 
   public startBgm(mode: 'lobby' | 'battle'): void {
+    const isSameMode = this.bgmMode === mode;
     this.bgmMode = mode;
-    if (!this.enabled) return;
-    if (this.bgmTimer !== null) {
-      window.clearInterval(this.bgmTimer);
-      this.bgmTimer = null;
+
+    const target = this.ensureTrack(mode);
+    const other = mode === 'lobby' ? this.battleAudio : this.lobbyAudio;
+
+    if (other && !other.paused) {
+      other.pause();
     }
 
-    // Konoha Peaceful Lobby Theme (Japanese Yo/In-sen pentatonic — E4, G4, A4, B4, D5, E5, G5)
-    const lobbyFlute = [
-      659.25, 0, 587.33, 493.88, 440.0, 0, 493.88, 587.33,
-      659.25, 0, 783.99, 659.25, 587.33, 0, 493.88, 0,
-    ];
-    const lobbyKoto = [
-      329.63, 392.0, 493.88, 392.0, 293.66, 392.0, 440.0, 392.0,
-      329.63, 440.0, 493.88, 440.0, 246.94, 329.63, 392.0, 329.63,
-    ];
+    if (!this.enabled || !target) return;
 
-    // High-Energy Shinobi Battle Theme ("Fighting Spirit" vibe — 148 BPM, 16th-note groove in E minor pentatonic)
-    const battleFlute = [
-      659.25, 0, 659.25, 783.99, 880.0, 0, 783.99, 659.25,
-      587.33, 0, 659.25, 587.33, 493.88, 0, 440.0, 493.88,
-      659.25, 0, 783.99, 880.0, 987.77, 0, 880.0, 783.99,
-      659.25, 783.99, 659.25, 587.33, 493.88, 0, 659.25, 0,
-    ];
-    const battleShamisen = [
-      164.81, 329.63, 196.0, 329.63, 220.0, 329.63, 196.0, 293.66,
-      146.83, 293.66, 164.81, 293.66, 123.47, 246.94, 146.83, 246.94,
-    ];
-
-    const intervalMs = mode === 'battle' ? 195 : 380;
-
-    this.bgmTimer = window.setInterval(() => {
-      if (!this.enabled) return;
-      const ctx = this.ctx;
-      if (!ctx || ctx.state !== 'running') return;
-
-      const step = this.bgmStep;
-      this.bgmStep += 1;
-      const duck = this.isSlowMoDucked ? 0.35 : 1.0;
-
-      if (mode === 'lobby') {
-        const fluteNote = lobbyFlute[step % lobbyFlute.length];
-        const kotoNote = lobbyKoto[step % lobbyKoto.length];
-        if (fluteNote > 0) {
-          this.playFluteNote(ctx, fluteNote, 0.52, 0.032 * duck);
-        }
-        this.playShamisenPluck(ctx, kotoNote, 0.28, 0.022 * duck);
-      } else {
-        const fluteNote = battleFlute[step % battleFlute.length];
-        const shamisenNote = battleShamisen[step % battleShamisen.length];
-        if (fluteNote > 0) {
-          this.playFluteNote(
-            ctx,
-            this.isSlowMoDucked ? fluteNote * 0.5 : fluteNote,
-            0.24,
-            0.038 * duck,
-          );
-        }
-        this.playShamisenPluck(ctx, shamisenNote, 0.16, 0.028 * duck);
-
-        // Driving Taiko drum pattern (BOOM - tap - BOOM - BOOM)
-        const beat = step % 8;
-        if (!this.isSlowMoDucked && (beat === 0 || beat === 3 || beat === 4 || beat === 6)) {
-          this.playTaikoDrum(ctx, beat === 0 || beat === 4, 0.065);
-        }
+    // If switching to a different track, restart from beginning for clean transition
+    if (!isSameMode) {
+      try {
+        target.currentTime = 0;
+      } catch {
+        // Ignore if metadata not loaded yet
       }
-    }, intervalMs);
+    }
+
+    target.volume = this.getTargetVolume();
+    if (target.paused) {
+      this.tryPlayTrack(target);
+    }
   }
 
   public stopBgm(): void {
-    if (this.bgmTimer !== null) {
-      window.clearInterval(this.bgmTimer);
-      this.bgmTimer = null;
+    this.bgmMode = 'none';
+    if (this.lobbyAudio) {
+      this.lobbyAudio.pause();
+    }
+    if (this.battleAudio) {
+      this.battleAudio.pause();
     }
   }
 
