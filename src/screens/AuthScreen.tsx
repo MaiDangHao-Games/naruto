@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff, LogIn, UserPlus, Volume2, VolumeX } from 'lucide-react';
-import { useAuthStore } from '../store/authStore';
+import { syncAccountsWithServer, useAuthStore } from '../store/authStore';
 import { useGameStore } from '../store/gameStore';
 import type { GradeTier, UserRole } from '../types/game';
 
@@ -37,9 +37,12 @@ export const AuthScreen: React.FC = () => {
   const soundEnabled = useGameStore((s) => s.soundEnabled);
   const toggleSound = useGameStore((s) => s.toggleSound);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    // Sync accounts with PC/LAN server first so accounts created on PC work on Mobile
+    await syncAccountsWithServer();
 
     const result =
       mode === 'login'

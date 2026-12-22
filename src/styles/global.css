@@ -1110,6 +1110,180 @@ select {
   filter: drop-shadow(0 12px 20px rgba(245, 158, 11, 0.65));
 }
 
+/* =========================================================
+   VILLAGE RIGHT-CLICK ROAMING NINJA & WAYPOINT MARKER
+   ========================================================= */
+.village-move-marker {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  pointer-events: none;
+  width: 54px;
+  height: 30px;
+}
+
+.move-marker-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2.5px solid #4ade80;
+  box-shadow: 0 0 12px rgba(74, 222, 128, 0.9), inset 0 0 6px rgba(250, 204, 21, 0.7);
+  animation: moveWaypointPulse 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.move-marker-ring.delay {
+  border-color: #facc15;
+  animation-delay: 0.12s;
+}
+
+.move-marker-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fef08a;
+  box-shadow: 0 0 10px #4ade80;
+  transform: translate(-50%, -50%);
+}
+
+@keyframes moveWaypointPulse {
+  0% {
+    opacity: 1;
+    transform: scale(0.35);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.65);
+  }
+}
+
+.village-roaming-ninja {
+  position: absolute;
+  transform: translate(-50%, -82%);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  will-change: left, top;
+}
+
+.roaming-name-pill {
+  margin-bottom: -4px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(20, 12, 6, 0.78);
+  border: 1.5px solid #fde047;
+  color: #fffbeb;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+}
+
+.roaming-sprite-wrap {
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.45));
+  transition: transform 0.1s ease;
+}
+
+.village-roaming-ninja.idle .roaming-sprite-wrap {
+  animation: ninjaIdleBob 2.2s ease-in-out infinite;
+}
+
+.village-roaming-ninja.running .roaming-sprite-wrap {
+  animation: ninjaSprintBob 0.24s ease-in-out infinite;
+}
+
+@keyframes ninjaIdleBob {
+  0%, 100% {
+    margin-top: 0px;
+  }
+  50% {
+    margin-top: -4px;
+  }
+}
+
+@keyframes ninjaSprintBob {
+  0%, 100% {
+    margin-top: 0px;
+  }
+  50% {
+    margin-top: -10px;
+  }
+}
+
+.roaming-shadow {
+  width: 48px;
+  height: 12px;
+  margin-top: -10px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.55) 0%, rgba(15, 23, 42, 0) 75%);
+}
+
+.roaming-dust-puff {
+  position: absolute;
+  bottom: 4px;
+  width: 24px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(255, 251, 235, 0.65);
+  filter: blur(2px);
+  animation: dustPuff 0.35s ease-out infinite;
+}
+
+@keyframes dustPuff {
+  0% {
+    opacity: 0.8;
+    transform: scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}
+
+.village-chibi-stand.selected-walker {
+  position: relative;
+  transform: translateY(-6px) scale(1.06);
+  filter: drop-shadow(0 0 12px rgba(250, 204, 21, 0.85));
+}
+
+.walker-active-dot {
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #facc15;
+  border: 1.5px solid #451a03;
+  color: #451a03;
+  font-size: 9.5px;
+  font-weight: 900;
+  white-space: nowrap;
+  z-index: 2;
+}
+
+.village-roam-hint {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(20, 12, 6, 0.65);
+  border: 1.5px solid rgba(253, 224, 71, 0.55);
+  color: #fef3c7;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  backdrop-filter: blur(4px);
+}
+
 /* Custom Hand-Drawn Naruto Map Stage Nodes */
 .map-stage-disc-art {
   position: relative;
@@ -2995,5 +3169,404 @@ input {
   100% {
     opacity: 0;
     transform: translate(-50%, -50%) scale(3.2);
+  }
+}
+
+/* =========================================================
+   MOBILE TOUCH & RESPONSIVE LANDSCAPE / PORTRAIT ENGINE
+   ========================================================= */
+html,
+body,
+#root {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}
+
+button,
+a,
+select,
+input,
+.grade-card,
+.village-chibi-stand,
+.battle-hero-card,
+.quiz-opt-btn {
+  touch-action: manipulation;
+}
+
+/* On touch devices, use native touch (no desktop SVG cursor) */
+@media (hover: none) and (pointer: coarse) {
+  html,
+  body,
+  #root,
+  button,
+  a,
+  select,
+  [role='button'],
+  .grade-card,
+  .village-chibi-stand,
+  .cream-nav-brand {
+    cursor: auto !important;
+  }
+}
+
+/* Full-bleed responsive mobile & tablet layout (Landscape & Portrait) */
+@media (max-width: 980px), (max-height: 540px) {
+  .stage-viewport {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    padding: 0;
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .stage-frame-16x9,
+  .stage-frame-16x9.cream-theme {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    aspect-ratio: auto;
+    border-radius: 0;
+    border-width: 0;
+    box-shadow: none;
+  }
+
+  /* Compact scrollable Top NavBar on Mobile */
+  .cream-navbar {
+    height: 44px;
+    padding: 0 8px;
+    gap: 6px;
+  }
+
+  .cream-brand-pill {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+
+  .cream-nav-tabs {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    gap: 4px;
+  }
+
+  .cream-nav-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cream-nav-btn {
+    padding: 4px 8px;
+    font-size: 11px;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .cream-nav-resources {
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .res-pill {
+    font-size: 11px;
+    padding: 3px 7px;
+    gap: 3px;
+  }
+
+  .cream-icon-circle {
+    width: 30px;
+    height: 30px;
+  }
+
+  /* AuthScreen Mobile */
+  .auth-screen {
+    height: 100vh;
+    height: 100dvh;
+    padding: 10px 12px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .auth-content {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    height: auto;
+    max-height: none;
+    padding: 6px 0 18px;
+  }
+
+  .auth-hero-brand {
+    align-self: center;
+    text-align: center;
+    padding: 6px 8px;
+  }
+
+  .brand-emblem-title {
+    font-size: 32px;
+  }
+
+  .brand-slogan {
+    font-size: 13px;
+    margin-top: 4px;
+  }
+
+  .brand-sub-badges {
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .brand-pill {
+    font-size: 11px;
+    padding: 4px 9px;
+  }
+
+  .auth-card {
+    max-width: 440px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .auth-card-header {
+    padding: 12px 14px;
+  }
+
+  .auth-card-body {
+    padding: 12px 14px 14px;
+  }
+
+  /* LobbyScreen Mobile */
+  .lobby-account-card {
+    top: 8px;
+    left: 8px;
+    padding: 6px 10px;
+    gap: 8px;
+  }
+
+  .account-avatar-ring {
+    width: 42px;
+    height: 42px;
+  }
+
+  .account-name-row strong {
+    font-size: 12px;
+  }
+
+  .account-power,
+  .rank-label {
+    font-size: 10.5px;
+  }
+
+  .lobby-right-events {
+    top: 8px;
+    right: 8px;
+    gap: 6px;
+  }
+
+  .event-icon-btn {
+    width: 56px;
+    height: 50px;
+    padding: 4px;
+    font-size: 10px;
+  }
+
+  .hotspot-custom-icon {
+    width: 62px;
+    height: 62px;
+  }
+
+  .hotspot-custom-icon.main {
+    width: 74px;
+    height: 74px;
+  }
+
+  .hotspot-label {
+    font-size: 10.5px;
+    padding: 3px 8px;
+  }
+
+  .village-squad-lineup {
+    bottom: 8px;
+    left: 8px;
+    gap: 4px;
+    transform: scale(0.76);
+    transform-origin: bottom left;
+  }
+
+  .lobby-bottom-dock {
+    bottom: 8px;
+    right: 8px;
+    gap: 5px;
+  }
+
+  .dock-btn {
+    padding: 6px 9px;
+    font-size: 11px;
+    min-width: 56px;
+  }
+
+  /* Campaign Map Mobile */
+  .map-floating-card.left {
+    top: 8px;
+    left: 8px;
+    padding: 5px 9px;
+    gap: 7px;
+  }
+
+  .map-chapter-title {
+    font-size: 12px;
+  }
+
+  .map-chapter-sub {
+    display: none;
+  }
+
+  .map-floating-right {
+    top: 8px;
+    right: 8px;
+    gap: 5px;
+  }
+
+  .map-progress-pill {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+
+  .map-stage-disc-art {
+    width: 68px;
+    height: 74px;
+  }
+
+  .map-stage-disc-art.boss {
+    width: 82px;
+    height: 88px;
+  }
+
+  .map-stage-disc-art.frontier {
+    width: 78px;
+    height: 82px;
+  }
+
+  .stage-art-num-plaque {
+    font-size: 10.5px;
+    padding: 1px 6px;
+    min-width: 34px;
+  }
+
+  .map-stage-label {
+    padding: 2px 7px;
+    font-size: 10px;
+    min-width: 78px;
+  }
+
+  .map-explorer-chibi {
+    transform: scale(0.72);
+    transform-origin: bottom center;
+  }
+
+  .map-village-dock {
+    bottom: 6px;
+    padding: 3px 6px;
+    gap: 4px;
+  }
+
+  .village-dock-pill {
+    font-size: 11px;
+    padding: 4px 9px;
+  }
+
+  /* BattleScreen & Math Quiz Mobile */
+  .battle-top-hud {
+    padding: 5px 8px;
+    gap: 6px;
+    font-size: 11px;
+  }
+
+  .battle-bottom-bar {
+    padding: 5px 8px;
+    gap: 6px;
+  }
+
+  .battle-hero-card {
+    min-width: 86px;
+    padding: 5px 7px;
+  }
+
+  .quiz-modal {
+    width: min(94vw, 540px);
+    max-height: 92dvh;
+    overflow-y: auto;
+    padding: 12px 14px;
+    gap: 8px;
+  }
+
+  .quiz-options-grid {
+    gap: 8px;
+  }
+
+  .quiz-opt-btn {
+    min-height: 44px;
+    padding: 8px 10px;
+    font-size: 14px;
+  }
+
+  /* Scrollable sub-screens (Squad, Gacha, Formation, Notebook, Arena) */
+  .squad-cream-body,
+  .gacha-stage,
+  .formation-body,
+  .grade-body,
+  .notebook-body,
+  .arena-body {
+    -webkit-overflow-scrolling: touch;
+    padding: 10px 12px;
+  }
+
+  .squad-cards-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px;
+  }
+
+  .gacha-pool-grid {
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 8px;
+  }
+}
+
+/* Landscape Phone with very short height (e.g. iPhone SE / Android 360px height) */
+@media (max-height: 440px) and (orientation: landscape) {
+  .cream-navbar {
+    height: 38px;
+  }
+
+  .res-pill:nth-child(3) {
+    display: none;
+  }
+
+  .hotspot-custom-icon {
+    width: 54px;
+    height: 54px;
+  }
+
+  .hotspot-custom-icon.main {
+    width: 64px;
+    height: 64px;
+  }
+
+  .map-stage-disc-art {
+    width: 58px;
+    height: 64px;
+  }
+
+  .map-stage-disc-art.boss {
+    width: 70px;
+    height: 76px;
+  }
+
+  .exploring-pill {
+    font-size: 9.5px;
+    padding: 2px 6px;
   }
 }

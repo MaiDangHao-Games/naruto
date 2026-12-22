@@ -13,7 +13,7 @@ import { GradeSelectScreen } from './screens/GradeSelectScreen';
 import { LobbyScreen } from './screens/LobbyScreen';
 import { NotebookScreen } from './screens/NotebookScreen';
 import { SquadScreen } from './screens/SquadScreen';
-import { useAuthStore } from './store/authStore';
+import { syncAccountsWithServer, useAuthStore } from './store/authStore';
 import { useGameStore } from './store/gameStore';
 
 export const App: React.FC = () => {
@@ -21,6 +21,7 @@ export const App: React.FC = () => {
   const currentScreen = useGameStore((s) => s.currentScreen);
 
   useEffect(() => {
+    void syncAccountsWithServer();
     const unlockAudio = () => audioManager.unlock();
     window.addEventListener('pointerdown', unlockAudio);
     window.addEventListener('keydown', unlockAudio);

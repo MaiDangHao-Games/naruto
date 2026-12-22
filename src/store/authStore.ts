@@ -57,6 +57,41 @@ function saveAccounts(accounts: StoredAccount[]) {
   }
 }
 
+function mergeAccountLists(a: StoredAccount[], b: StoredAccount[]): StoredAccount[] {
+  const map = new Map<string, StoredAccount>();
+  for (const acc of [...DEFAULT_ACCOUNTS, ...a, ...b]) {
+    if (acc?.username) {
+      map.set(acc.username.trim().toLowerCase(), {
+        ...acc,
+        username: acc.username.trim().toLowerCase(),
+      });
+    }
+  }
+  return Array.from(map.values());
+}
+
+/**
+ * Sync localStorage accounts with the local Vite LAN server (/api/local-accounts)
+ * so accounts registered on PC work immediately on Mobile (and vice versa).
+ */
+export async function syncAccountsWithServer(): Promise<StoredAccount[]> {
+  const local = loadAccounts();
+  try {
+    const res = await fetch('/api/local-accounts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ accounts: local }),
+    });
+    if (!res.ok) return local;
+    const data = (await res.json()) as { accounts?: StoredAccount[] };
+    const merged = mergeAccountLists(local, Array.isArray(data.accounts) ? data.accounts : []);
+    saveAccounts(merged);
+    return merged;
+  } catch {
+    return local;
+  }
+}
+
 function loadSession(): UserProfile | null {
   try {
     const raw = localStorage.getItem(SESSION_KEY);
@@ -149,7 +184,9 @@ export const useAuthStore = create<AuthState>((set) => ({
       createdAt: new Date().toISOString(),
     };
 
-    saveAccounts([...accounts, newAccount]);
+    const updated = [...accounts, newAccount];
+    saveAccounts(updated);
+    void syncAccountsWithServer();
     const { password: _pwd, ...profile } = newAccount;
     localStorage.setItem(SESSION_KEY, JSON.stringify(profile));
     set({ user: profile });

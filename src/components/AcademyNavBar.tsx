@@ -1,5 +1,5 @@
-import React from 'react';
-import { BookOpen, Coins, Compass, Gem, GraduationCap, Home, LogOut, Map, Sparkles, Star, Trophy, Users, Volume2, VolumeX, Zap } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { BookOpen, Coins, Compass, Gem, GraduationCap, Home, LogOut, Map, Maximize2, Minimize2, Sparkles, Star, Trophy, Users, Volume2, VolumeX, Zap } from 'lucide-react';
 import { useAuthStore } from '../store/authStore';
 import { useGameStore } from '../store/gameStore';
 import type { ScreenId } from '../types/game';
@@ -16,6 +16,31 @@ export const AcademyNavBar: React.FC = () => {
   const wrongCount = useGameStore((s) => s.wrongAnswers.length);
   const soundEnabled = useGameStore((s) => s.soundEnabled);
   const toggleSound = useGameStore((s) => s.toggleSound);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+
+  useEffect(() => {
+    const onFsChange = () => setIsFullscreen(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', onFsChange);
+    return () => document.removeEventListener('fullscreenchange', onFsChange);
+  }, []);
+
+  const toggleFullscreen = async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+        const orientation = screen.orientation as ScreenOrientation & {
+          lock?: (mode: string) => Promise<void>;
+        };
+        if (orientation?.lock) {
+          await orientation.lock('landscape').catch(() => {});
+        }
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch {
+      // Ignore on browsers that restrict fullscreen
+    }
+  };
 
   const totalStars = Object.values(stageStars).reduce((a, b) => a + b, 0);
 
@@ -78,6 +103,14 @@ export const AcademyNavBar: React.FC = () => {
           onClick={toggleSound}
         >
           {soundEnabled ? <Volume2 size={15} /> : <VolumeX size={15} />}
+        </button>
+        <button
+          type="button"
+          className="cream-icon-circle"
+          title={isFullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}
+          onClick={toggleFullscreen}
+        >
+          {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
         </button>
         <button
           type="button"
