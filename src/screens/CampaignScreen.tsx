@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronLeft, ChevronRight, Compass, Crown, Flame, Lock, MapPin, Star } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Compass, Flame, MapPin, Star } from 'lucide-react';
 import { AcademyNavBar } from '../components/AcademyNavBar';
 import { ChibiSprite } from '../components/ChibiSprite';
 import { CAMPAIGN_CHAPTERS } from '../data/campaign';
@@ -66,11 +66,16 @@ export const CampaignScreen: React.FC = () => {
         <AcademyNavBar />
 
         <main className="adventure-map-stage">
-          {/* Dynamic Village World Map Background */}
-          <div
-            className="adventure-map-bg village-bg-anim"
-            style={{ backgroundImage: `url('${VILLAGE_MAP_BG[chapter.id] ?? '/assets/map-bg.jpg'}')` }}
-          />
+          {/* Dynamic Village World Map Backgrounds (Preloaded & GPU opacity crossfade) */}
+          {([1, 2, 3] as const).map((villageId) => (
+            <img
+              key={`village-bg-${villageId}`}
+              src={VILLAGE_MAP_BG[villageId]}
+              alt={`Bản đồ chương ${villageId}`}
+              className={`adventure-map-bg-img ${chapter.id === villageId ? 'active' : ''}`}
+              draggable={false}
+            />
+          ))}
           <div
             className="adventure-map-tint"
             style={{
@@ -225,28 +230,36 @@ export const CampaignScreen: React.FC = () => {
                 <button
                   type="button"
                   disabled={!isUnlocked}
-                  className={`map-stage-disc village-${chapter.id} ${stage.isBoss ? 'boss' : ''} ${
-                    isUnlocked ? 'unlocked' : 'locked'
-                  }`}
+                  className={`map-stage-disc-art ${stage.isBoss ? 'boss' : ''} ${
+                    isActiveFrontier ? 'frontier' : ''
+                  } ${isUnlocked ? 'unlocked' : 'locked'}`}
                   onClick={() => enterStage(stage.id)}
                 >
-                  {!isUnlocked ? (
-                    <span className="lock-circle">
-                      <Lock size={20} color="#451a03" />
-                    </span>
-                  ) : stage.isBoss ? (
-                    <div className="boss-disc-inner">
+                  <img
+                    src={
+                      !isUnlocked
+                        ? '/assets/icons/node-locked.png'
+                        : stage.isBoss
+                          ? '/assets/icons/node-boss.png'
+                          : isActiveFrontier
+                            ? '/assets/icons/node-active.png'
+                            : '/assets/icons/node-normal.png'
+                    }
+                    alt={stage.name}
+                    className="stage-node-art-img"
+                    draggable={false}
+                  />
+                  {isUnlocked && stage.isBoss && (
+                    <div className="boss-art-chibi-overlay">
                       <ChibiSprite
                         sprite={CHAPTER_BOSS_SPRITE[chapter.id] ?? 'itachi'}
-                        size={62}
+                        size={52}
                         alt={stage.bossName ?? 'Boss'}
                       />
-                      <span className="boss-crown-tag">
-                        <Crown size={11} /> BOSS
-                      </span>
                     </div>
-                  ) : (
-                    <div className="stage-disc-number">{stage.id}</div>
+                  )}
+                  {isUnlocked && !stage.isBoss && (
+                    <span className="stage-art-num-plaque">{stage.id}</span>
                   )}
                 </button>
 

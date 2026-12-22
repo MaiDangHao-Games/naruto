@@ -9,7 +9,6 @@ import {
   Swords,
   Trophy,
   Users,
-  UtensilsCrossed,
 } from 'lucide-react';
 import { AcademyNavBar } from '../components/AcademyNavBar';
 import { ChibiSprite } from '../components/ChibiSprite';
@@ -119,21 +118,27 @@ export const LobbyScreen: React.FC = () => {
               style={{ left: '22%', top: '44%' }}
               onClick={handleCheckin}
             >
-              <div className="hotspot-icon-bubble ramen">
-                <UtensilsCrossed size={24} />
-              </div>
+              <img
+                src="/assets/icons/icon-ramen.png"
+                alt="Quán Mì Thể Lực"
+                className="hotspot-custom-icon"
+                draggable={false}
+              />
               <div className="hotspot-label">🍜 Quán Mì Thể Lực</div>
             </button>
 
             <button
               type="button"
               className="village-hotspot main-tower"
-              style={{ left: '50%', top: '34%' }}
+              style={{ left: '50%', top: '32%' }}
               onClick={() => setScreen('campaign')}
             >
-              <div className="hotspot-icon-bubble tower">
-                <Swords size={28} />
-              </div>
+              <img
+                src="/assets/icons/icon-tower.png"
+                alt="Tháp Học Viện"
+                className="hotspot-custom-icon main"
+                draggable={false}
+              />
               <div className="hotspot-label highlight">🏯 Tháp Học Viện (Chiến Dịch 15 Ải)</div>
             </button>
 
@@ -143,9 +148,12 @@ export const LobbyScreen: React.FC = () => {
               style={{ left: '76%', top: '46%' }}
               onClick={() => setScreen('notebook')}
             >
-              <div className="hotspot-icon-bubble library">
-                <BookOpen size={24} />
-              </div>
+              <img
+                src="/assets/icons/icon-library.png"
+                alt="Thư Viện Sổ Tay"
+                className="hotspot-custom-icon"
+                draggable={false}
+              />
               <div className="hotspot-label">📚 Thư Viện Sổ Tay</div>
             </button>
 
