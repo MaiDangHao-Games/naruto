@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff, LogIn, UserPlus, Volume2, VolumeX } from 'lucide-react';
-import { syncAccountsWithServer, useAuthStore } from '../store/authStore';
+import { useAuthStore } from '../store/authStore';
 import { useGameStore } from '../store/gameStore';
 import type { GradeTier, UserRole } from '../types/game';
 
@@ -31,8 +31,8 @@ export const AuthScreen: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const login = useAuthStore((s) => s.login);
-  const register = useAuthStore((s) => s.register);
+  const loginAsync = useAuthStore((s) => s.loginAsync);
+  const registerAsync = useAuthStore((s) => s.registerAsync);
   const setScreen = useGameStore((s) => s.setScreen);
   const soundEnabled = useGameStore((s) => s.soundEnabled);
   const toggleSound = useGameStore((s) => s.toggleSound);
@@ -41,13 +41,10 @@ export const AuthScreen: React.FC = () => {
     e.preventDefault();
     setError(null);
 
-    // Sync accounts with PC/LAN server first so accounts created on PC work on Mobile
-    await syncAccountsWithServer();
-
     const result =
       mode === 'login'
-        ? login(username, password)
-        : register({ username, password, displayName, role, gradeTier });
+        ? await loginAsync(username, password)
+        : await registerAsync({ username, password, displayName, role, gradeTier });
 
     if (!result.ok) {
       setError(result.error ?? 'Có lỗi xảy ra, vui lòng thử lại.');

@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { cloudLogin, cloudRegister, isCloudEnabled, setAuthToken } from '../services/apiClient';
 import type { GradeTier, UserProfile, UserRole } from '../types/game';
 
 interface StoredAccount extends UserProfile {
@@ -112,15 +113,49 @@ interface RegisterPayload {
 interface AuthState {
   user: UserProfile | null;
   login: (username: string, password: string) => { ok: boolean; error?: string };
+  loginAsync: (username: string, password: string) => Promise<{ ok: boolean; error?: string }>;
   register: (payload: RegisterPayload) => { ok: boolean; error?: string };
+  registerAsync: (payload: RegisterPayload) => Promise<{ ok: boolean; error?: string }>;
   logout: () => void;
 }
 
-export const useAuthStore = create<AuthState>((set) => ({
+export const useAuthStore = create<AuthState>((set, get) => ({
   // Always start on Auth screen per user request, even if a saved session exists,
   // or loadSession if desired. To guarantee entry is always Login/Register on fresh load,
   // we keep user = null initially and expose saved session only after login.
   user: null,
+
+  loginAsync: async (username, password) => {
+    if (isCloudEnabled) {
+      const cloudRes = await cloudLogin(username, password);
+      if (cloudRes) {
+        if (cloudRes.ok && cloudRes.user) {
+          localStorage.setItem(SESSION_KEY, JSON.stringify(cloudRes.user));
+          set({ user: cloudRes.user });
+          return { ok: true };
+        }
+        return { ok: false, error: cloudRes.error ?? 'Sai tên đăng nhập hoặc mật khẩu.' };
+      }
+    }
+    await syncAccountsWithServer();
+    return get().login(username, password);
+  },
+
+  registerAsync: async (payload) => {
+    if (isCloudEnabled) {
+      const cloudRes = await cloudRegister(payload);
+      if (cloudRes) {
+        if (cloudRes.ok && cloudRes.user) {
+          localStorage.setItem(SESSION_KEY, JSON.stringify(cloudRes.user));
+          set({ user: cloudRes.user });
+          return { ok: true };
+        }
+        return { ok: false, error: cloudRes.error ?? 'Không thể đăng ký tài khoản.' };
+      }
+    }
+    await syncAccountsWithServer();
+    return get().register(payload);
+  },
 
   login: (username, password) => {
     const cleanUser = username.trim().toLowerCase();
@@ -195,6 +230,7 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   logout: () => {
     localStorage.removeItem(SESSION_KEY);
+    setAuthToken(null);
     set({ user: null });
   },
 }));

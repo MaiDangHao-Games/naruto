@@ -379,19 +379,27 @@ export function generateMathQuestion(
   topic: MathTopic,
   gradeTier: GradeTier,
   difficulty: 1 | 2 | 3 = 1,
+  customQuestions?: MathQuestion[],
 ): MathQuestion {
   // Check Teacher CMS custom questions first (55% chance to surface teacher-authored questions)
-  try {
-    const raw = localStorage.getItem('vanlam_custom_questions_v1');
-    if (raw) {
-      const custom = JSON.parse(raw) as MathQuestion[];
-      const matches = custom.filter((q) => q.topic === topic);
-      if (matches.length > 0 && Math.random() < 0.55) {
-        return matches[Math.floor(Math.random() * matches.length)];
-      }
+  if (customQuestions && customQuestions.length > 0) {
+    const matches = customQuestions.filter((q) => q.topic === topic);
+    if (matches.length > 0 && Math.random() < 0.55) {
+      return matches[Math.floor(Math.random() * matches.length)];
     }
-  } catch {
-    // ignore storage read errors
+  } else {
+    try {
+      const raw = localStorage.getItem('vanlam_custom_questions_v1');
+      if (raw) {
+        const custom = JSON.parse(raw) as MathQuestion[];
+        const matches = custom.filter((q) => q.topic === topic);
+        if (matches.length > 0 && Math.random() < 0.55) {
+          return matches[Math.floor(Math.random() * matches.length)];
+        }
+      }
+    } catch {
+      // ignore storage read errors
+    }
   }
 
   switch (topic) {

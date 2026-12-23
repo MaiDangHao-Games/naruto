@@ -1,6 +1,8 @@
 import React, { useEffect } from 'react';
 import { ChakraClickEffect } from './components/ChakraClickEffect';
 import { LandscapeGuard } from './components/LandscapeGuard';
+import { NetworkStatusBanner } from './components/NetworkStatusBanner';
+import { preloadCoreAssets } from './components/SafeImage';
 import { audioManager } from './engine/AudioManager';
 import { AdminCmsScreen } from './screens/AdminCmsScreen';
 import { ArenaLeaderboardScreen } from './screens/ArenaLeaderboardScreen';
@@ -21,6 +23,7 @@ export const App: React.FC = () => {
   const currentScreen = useGameStore((s) => s.currentScreen);
 
   useEffect(() => {
+    preloadCoreAssets();
     void syncAccountsWithServer();
     const unlockAudio = () => audioManager.unlock();
     window.addEventListener('pointerdown', unlockAudio);
@@ -74,6 +77,7 @@ export const App: React.FC = () => {
     <>
       {renderScreen()}
       <ChakraClickEffect />
+      <NetworkStatusBanner />
       <LandscapeGuard />
     </>
   );

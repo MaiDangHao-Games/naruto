@@ -13,6 +13,7 @@ import {
 import { AcademyNavBar } from '../components/AcademyNavBar';
 import { ChibiSprite } from '../components/ChibiSprite';
 import { RoamingNinjaSprite } from '../components/RoamingNinjaSprite';
+import { SafeImage } from '../components/SafeImage';
 import { calcTeamPower, getHeroById } from '../data/heroes';
 import { audioManager } from '../engine/AudioManager';
 import { useAuthStore } from '../store/authStore';
@@ -306,9 +307,9 @@ export const LobbyScreen: React.FC = () => {
               style={{ left: '22%', top: '44%' }}
               onClick={() => handleBuildingClick('ramen')}
             >
-              <img
+              <SafeImage
                 src="/assets/icons/icon-ramen.png"
-                alt="Quán Mì Thể Lực"
+                alt=""
                 className="hotspot-custom-icon"
                 draggable={false}
               />
@@ -321,9 +322,9 @@ export const LobbyScreen: React.FC = () => {
               style={{ left: '50%', top: '32%' }}
               onClick={() => handleBuildingClick('campaign')}
             >
-              <img
+              <SafeImage
                 src="/assets/icons/icon-tower.png"
-                alt="Tháp Học Viện"
+                alt=""
                 className="hotspot-custom-icon main"
                 draggable={false}
               />
@@ -336,9 +337,9 @@ export const LobbyScreen: React.FC = () => {
               style={{ left: '76%', top: '46%' }}
               onClick={() => handleBuildingClick('notebook')}
             >
-              <img
+              <SafeImage
                 src="/assets/icons/icon-library.png"
-                alt="Thư Viện Sổ Tay"
+                alt=""
                 className="hotspot-custom-icon"
                 draggable={false}
               />

@@ -2,6 +2,7 @@ import React from 'react';
 import { ChevronLeft, ChevronRight, Compass, Flame, MapPin, Star } from 'lucide-react';
 import { AcademyNavBar } from '../components/AcademyNavBar';
 import { ChibiSprite } from '../components/ChibiSprite';
+import { SafeImage } from '../components/SafeImage';
 import { CAMPAIGN_CHAPTERS } from '../data/campaign';
 import type { SpriteKey } from '../engine/SpriteBank';
 import { useGameStore } from '../store/gameStore';
@@ -65,13 +66,23 @@ export const CampaignScreen: React.FC = () => {
       <div className="stage-frame-16x9 cream-theme">
         <AcademyNavBar />
 
-        <main className="adventure-map-stage">
-          {/* Dynamic Village World Map Backgrounds (Preloaded & GPU opacity crossfade) */}
+        <main
+          className="adventure-map-stage"
+          style={{
+            background:
+              chapter.id === 1
+                ? 'linear-gradient(180deg, #7dd3fc 0%, #86efac 55%, #15803d 100%)'
+                : chapter.id === 2
+                  ? 'linear-gradient(180deg, #fde68a 0%, #f59e0b 55%, #b45309 100%)'
+                  : 'linear-gradient(180deg, #312e81 0%, #1e293b 55%, #0f172a 100%)',
+          }}
+        >
+          {/* Dynamic Village World Map Backgrounds (Preloaded + Auto-Retry + GPU opacity crossfade) */}
           {([1, 2, 3] as const).map((villageId) => (
-            <img
+            <SafeImage
               key={`village-bg-${villageId}`}
               src={VILLAGE_MAP_BG[villageId]}
-              alt={`Bản đồ chương ${villageId}`}
+              alt=""
               className={`adventure-map-bg-img ${chapter.id === villageId ? 'active' : ''}`}
               draggable={false}
             />
@@ -235,7 +246,7 @@ export const CampaignScreen: React.FC = () => {
                   } ${isUnlocked ? 'unlocked' : 'locked'}`}
                   onClick={() => enterStage(stage.id)}
                 >
-                  <img
+                  <SafeImage
                     src={
                       !isUnlocked
                         ? '/assets/icons/node-locked.png'
@@ -245,7 +256,7 @@ export const CampaignScreen: React.FC = () => {
                             ? '/assets/icons/node-active.png'
                             : '/assets/icons/node-normal.png'
                     }
-                    alt={stage.name}
+                    alt=""
                     className="stage-node-art-img"
                     draggable={false}
                   />

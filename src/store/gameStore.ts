@@ -132,6 +132,7 @@ interface GameState {
   upgradeHero: (heroId: string) => { ok: boolean; reason?: string };
   addWrongAnswer: (entry: Omit<WrongAnswerEntry, 'id' | 'timestamp'>) => void;
   removeWrongAnswer: (id: string, rewardGold?: number) => void;
+  addGold: (amount: number) => void;
   claimDailyCheckin: () => boolean;
   cycleBattleSpeed: () => void;
   toggleAutoBattle: () => void;
@@ -567,6 +568,12 @@ export const useGameStore = create<GameState>()(
     set((state) => ({
       wrongAnswers: state.wrongAnswers.filter((w) => w.id !== id),
       gold: state.gold + rewardGold,
+      totalQuestionsSolved: state.totalQuestionsSolved + 1,
+    })),
+
+  addGold: (amount) =>
+    set((state) => ({
+      gold: Math.max(0, state.gold + amount),
       totalQuestionsSolved: state.totalQuestionsSolved + 1,
     })),
 
